@@ -7,6 +7,11 @@ Tests verify that execute_query correctly handles:
 """
 
 from types import SimpleNamespace
+from unittest.mock import Mock
+
+import pytest
+
+from dsis_client.api import DSISAPIError
 
 
 def make_config():
@@ -105,3 +110,73 @@ def test_execute_query_max_pages_limited(monkeypatch):
 
     # Assert: result contains only items from the first page
     assert result == sample["value"]
+
+
+@pytest.fixture
+def count_client(monkeypatch):
+    client, query, _ = _make_client_and_patch(monkeypatch, "D", "P", {})
+    get = Mock(return_value=SimpleNamespace(status_code=200, content=b"87"))
+    monkeypatch.setattr(client._session, "get", get)
+    return client, query, get
+
+
+@pytest.mark.parametrize("body", [b"87", b" \n87\r\n", b"0"])
+def test_count_uses_plain_text_endpoint_without_query_params(count_client, body):
+    client, query, get = count_client
+    get.return_value.content = body
+    query.select("name").expand("children").filter("depth gt 100")
+    query.format("xml")
+
+    assert client.count(query, timeout=(5, 30)) == int(body)
+    get.assert_called_once_with(
+        "https://example.org/Model/1/D/P/MySchema/$count",
+        headers={"Authorization": "Bearer fake", "Accept": "text/plain"},
+        params=None,
+        stream=False,
+        timeout=(5, 30),
+    )
+
+
+def test_count_missing_endpoint_raises(count_client):
+    client, query, get = count_client
+    get.return_value.status_code = 404
+
+    with pytest.raises(DSISAPIError, match="Count endpoint not found"):
+        client.count(query)
+
+
+@pytest.mark.parametrize("body", [b"not an integer", b"87.5", b""])
+def test_count_non_integer_raises(count_client, body):
+    client, query, get = count_client
+    get.return_value.content = body
+
+    with pytest.raises(DSISAPIError) as exc_info:
+        client.count(query)
+    assert str(exc_info.value) == f"Invalid count response: {body.decode()}"
+
+
+@pytest.mark.parametrize("native_uid", ["123", ""])
+def test_count_entity_query_raises(count_client, native_uid):
+    client, query, get = count_client
+    query.entity(native_uid)
+
+    with pytest.raises(ValueError, match="single entity"):
+        client.count(query)
+    get.assert_not_called()
+
+
+def test_count_requires_query_builder(count_client):
+    client, _, get = count_client
+
+    with pytest.raises(TypeError, match="Expected QueryBuilder"):
+        client.count("MySchema")
+    get.assert_not_called()
+
+
+def test_count_requires_schema(count_client):
+    client, query, get = count_client
+    query.reset()
+
+    with pytest.raises(ValueError, match="schema must be set"):
+        client.count(query)
+    get.assert_not_called()

@@ -73,6 +73,12 @@ for item in client.execute_query(query):
     print(item)
 ```
 
+Count all objects in a project's schema without fetching rows (query options are ignored):
+
+```python
+n = client.count(QueryBuilder(model_name="OW5000", district_id=dist, project=prj).schema("InterpretationSet"))
+```
+
 ### Type-safe casting with model classes
 
 Pass a model class to `.schema()` and use `cast=True` to get typed results:

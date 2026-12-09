@@ -7,9 +7,9 @@ import json
 import logging
 from typing import TYPE_CHECKING, Any
 
-from ..exceptions import DSISJSONParseError
+from ..exceptions import DSISAPIError, DSISJSONParseError
 from ..models import cast_results as _cast_results
-from ._base import _PaginationBase
+from ._base import _BinaryRequestBase, _PaginationBase
 
 if TYPE_CHECKING:
     from ..query import QueryBuilder
@@ -17,7 +17,7 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 
-class QueryExecutionMixin(_PaginationBase):
+class QueryExecutionMixin(_PaginationBase, _BinaryRequestBase):
     """Query execution mixin for DSIS API.
 
     Provides methods for executing QueryBuilder queries and casting results.
@@ -196,6 +196,31 @@ class QueryExecutionMixin(_PaginationBase):
                 response, endpoint, max_pages, timeout=timeout
             ):
                 yield item
+
+    def count(
+        self,
+        query: "QueryBuilder",
+        *,
+        timeout: float | tuple[float, float] | None = None,
+    ) -> int:
+        """Return the number of objects the query's schema holds, via GET <endpoint>/$count."""
+        from ..query import QueryBuilder
+
+        if not isinstance(query, QueryBuilder):
+            raise TypeError(f"Expected QueryBuilder, got {type(query)}")
+        if query._native_uid is not None:
+            raise ValueError("Cannot count a query targeting a single entity")
+
+        endpoint = f"{query.build_endpoint()}/$count"
+        response = self._request_binary(endpoint, accept="text/plain", timeout=timeout)
+        if response is None:
+            raise DSISAPIError(f"Count endpoint not found: {endpoint}")
+
+        text = response.decode()
+        try:
+            return int(text.strip())
+        except ValueError as exc:
+            raise DSISAPIError(f"Invalid count response: {text}") from exc
 
     def cast_results(self, results: list[dict[str, Any]], schema_class) -> list[Any]:
         """Cast API response items to model instances.
