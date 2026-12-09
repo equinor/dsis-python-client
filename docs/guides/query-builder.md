@@ -272,9 +272,42 @@ print(f"First two pages: {len(two_pages_items)} wells")
 - `1`: You only need a sample, or want to implement custom pagination
 - `N>1`: You want to process data in page-sized chunks
 
+## Counting Objects
+
+`client.count()` returns how many objects a schema holds without fetching any rows. It sends a single `GET .../{Schema}/$count` request and returns the plain-integer response, so it is much cheaper than `len(list(client.execute_query(query)))` on large schemas.
+
+```python
+query = QueryBuilder(
+    model_name="OW5000",
+    district_id=dist,
+    project=prj,
+).schema("InterpretationSet")
+
+n = client.count(query)
+print(f"{n} interpretation sets")
+
+# Count several schemas by reusing one builder
+for schema in ("Well", "Fault", "Horizon"):
+    print(schema, client.count(query.reset().schema(schema)))
+
+# Decide up front whether a full fetch is worth it
+if client.count(query) < 10_000:
+    items = list(client.execute_query(query))
+```
+
+The count covers everything in the schema for the builder's `district_id` / `project`. Omit those arguments to count at the model level.
+
+**Current limitations:**
+
+- `select()`, `expand()`, `filter()` and `format()` on the query are ignored — the count is always the total for the schema. Filtered counts may be added later if needed.
+- A query targeting a single entity (after `entity()`) raises `ValueError`; counting only applies to collections.
+- A schema without a `$count` endpoint (HTTP 404) or a non-integer response raises `DSISAPIError`.
+
+`count()` accepts the same `timeout` parameter as `execute_query()` (see below).
+
 ## Request Timeout
 
-You can set an optional `timeout` parameter on `execute_query()`, `get()`, `get_bulk_data()`, and `get_bulk_data_stream()` to control how long each HTTP request waits before raising an error. By default, no timeout is applied.
+You can set an optional `timeout` parameter on `execute_query()`, `count()`, `get()`, `get_bulk_data()`, and `get_bulk_data_stream()` to control how long each HTTP request waits before raising an error. By default, no timeout is applied.
 
 ```python
 # Single timeout value (seconds) — applies to both connect and read
