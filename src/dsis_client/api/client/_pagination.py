@@ -84,7 +84,7 @@ class PaginationMixin(_RequestBase):
                 match = re.match(pattern, raw_nextlink)
                 if match:
                     extracted_url = match.group(1)
-                    logger.info(f"Successfully extracted nextLink: {extracted_url}")
+                    logger.debug(f"Successfully extracted nextLink: {extracted_url}")
                     return extracted_url
 
             logger.warning(
@@ -154,7 +154,7 @@ class PaginationMixin(_RequestBase):
             fallback_next_link = self._extract_nextlink_from_text(e.response_text)
 
             if fallback_next_link:
-                logger.info(
+                logger.debug(
                     f"Fallback nextLink extraction succeeded: {fallback_next_link}"
                 )
                 # Return empty items since JSON parsing failed,
@@ -206,7 +206,7 @@ class PaginationMixin(_RequestBase):
             if max_pages != -1 and page_count >= max_pages:
                 break
 
-            logger.info(f"Following nextLink: {next_link}")
+            logger.debug(f"Following nextLink: {next_link}")
 
             temp_endpoint = self._build_nextlink_endpoint(endpoint, next_link)
             items, next_link = self._fetch_next_page(

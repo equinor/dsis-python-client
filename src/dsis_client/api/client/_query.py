@@ -92,7 +92,7 @@ class QueryExecutionMixin(_PaginationBase):
             items = self._extract_objects_from_value_array(response_text)
 
             if items:
-                logger.info(
+                logger.debug(
                     f"Extracted {len(items)} items using object-by-object fallback"
                 )
 
@@ -150,13 +150,13 @@ class QueryExecutionMixin(_PaginationBase):
         if not isinstance(query, QueryBuilder):
             raise TypeError(f"Expected QueryBuilder, got {type(query)}")
 
-        logger.info(f"Executing query: {query} (max_pages={max_pages})")
+        logger.debug(f"Executing query: {query} (max_pages={max_pages})")
 
         # Build endpoint and params from the query
         endpoint = query.build_endpoint()
         params = query.build_query_params()
 
-        logger.info(f"Making request to endpoint: {endpoint} with params: {params}")
+        logger.debug(f"Making request to endpoint: {endpoint} with params: {params}")
 
         # Try to make the request and handle JSON parsing errors
         try:
@@ -174,7 +174,7 @@ class QueryExecutionMixin(_PaginationBase):
                     "value": items,
                     "odata.nextLink": next_link,
                 }
-                logger.info(f"Fallback extraction succeeded: {len(items)} items")
+                logger.debug(f"Fallback extraction succeeded: {len(items)} items")
             else:
                 # Fallback failed, re-raise the original error
                 logger.error("Fallback extraction failed. Cannot process response.")
