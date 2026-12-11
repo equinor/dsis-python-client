@@ -64,6 +64,18 @@ Produces:
 /OW5000/5000107/OpenWorks_OW_BG4FROST_SingleSource-OW_BG4FROST/FD_GRANE/Rgrid?$format=json&$select=attribute,grid_id,no_cols,no_rows
 ```
 
+### `count(query, *, timeout=None)`
+
+Return the number of objects in the query's schema without fetching any rows. Issues `GET .../{Schema}/$count` and parses the plain-integer body.
+
+```python
+query = QueryBuilder(model_name="OW5000", district_id=dist, project=prj).schema("Well")
+n = client.count(query)
+```
+
+- Counts the whole schema for the builder's district/project; `select`/`expand`/`filter`/`format` on the query are ignored.
+- Raises `ValueError` for entity-targeted queries (`entity()` called) and `DSISAPIError` if the endpoint is missing (404) or the body is not an integer.
+
 ### DSISAuth (internal)
 
 Obtains Azure AD token then DSIS token; exposed only via `DSISClient`.
@@ -97,7 +109,7 @@ data = client.get("OW5000", "<record-id>")
 
 ## Request Timeout
 
-All request methods (`execute_query()`, `get()`, `get_bulk_data()`, `get_bulk_data_stream()`) accept an optional `timeout` parameter:
+All request methods (`execute_query()`, `count()`, `get()`, `get_bulk_data()`, `get_bulk_data_stream()`) accept an optional `timeout` parameter:
 
 ```python
 # Single value: both connect and read timeout (seconds)

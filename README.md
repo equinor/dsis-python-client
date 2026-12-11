@@ -73,6 +73,15 @@ for item in client.execute_query(query):
     print(item)
 ```
 
+Count the objects in a schema without fetching any rows (uses `GET .../{Schema}/$count`; `select`/`filter`/`expand` are ignored):
+
+```python
+query = QueryBuilder(model_name="OW5000", district_id=dist, project=prj).schema("InterpretationSet")
+n = client.count(query)
+```
+
+See the [QueryBuilder guide](docs/guides/query-builder.md#counting-objects) for details and limitations.
+
 ### Type-safe casting with model classes
 
 Pass a model class to `.schema()` and use `cast=True` to get typed results:
