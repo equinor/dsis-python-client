@@ -38,7 +38,7 @@ class BaseClient(HTTPTransportMixin):
         # Eagerly acquire tokens to avoid 500 cold start errors on first request
         self.auth.get_auth_headers()
 
-        logger.info(
+        logger.debug(
             f"Base client initialized for {config.environment.value} environment"
         )
 
@@ -51,7 +51,7 @@ class BaseClient(HTTPTransportMixin):
         Raises:
             DSISAuthenticationError: If token acquisition fails
         """
-        logger.info("Refreshing authentication")
+        logger.debug("Refreshing authentication")
         self.auth.refresh_tokens()
 
     def test_connection(self) -> bool:
@@ -64,14 +64,14 @@ class BaseClient(HTTPTransportMixin):
             True if connection is successful, False otherwise
         """
         try:
-            logger.info("Testing DSIS API connection")
+            logger.debug("Testing DSIS API connection")
             headers = self.auth.get_auth_headers()
             response = self._session.get(
                 self.config.data_endpoint, headers=headers, timeout=10
             )
             success = response.status_code in [200, 404]
             if success:
-                logger.info("Connection test successful")
+                logger.debug("Connection test successful")
             else:
                 logger.warning(
                     f"Connection test failed with status {response.status_code}"

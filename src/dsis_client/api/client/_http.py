@@ -127,7 +127,7 @@ class HTTPTransportMixin:
             DSISAPIError: If the request fails or returns non-200 status
         """
         url = urljoin(f"{self.config.data_endpoint}/", endpoint)
-        logger.info(f"Making request to {url}")
+        logger.debug(f"Making request to {url}")
         response = self._make_request_with_retry(url, params, timeout=timeout)
 
         if response.status_code != 200:
@@ -143,7 +143,7 @@ class HTTPTransportMixin:
         except ValueError as e:
             # Try parsing with strict=False to allow control characters
             try:
-                logger.info(
+                logger.debug(
                     "Standard JSON parsing failed, trying with strict=False to allow control characters"
                 )
                 return json.loads(response.text, strict=False)
@@ -185,7 +185,7 @@ class HTTPTransportMixin:
             DSISAPIError: If the request fails with an error other than 404
         """
         url = urljoin(f"{self.config.data_endpoint}/", endpoint)
-        logger.info(f"Making binary request to {url}")
+        logger.debug(f"Making binary request to {url}")
         response = self._make_request_with_retry(
             url,
             params,
@@ -196,7 +196,7 @@ class HTTPTransportMixin:
 
         if response.status_code == 404:
             # Entity exists but has no bulk data field
-            logger.info(f"No bulk data available for endpoint: {endpoint}")
+            logger.debug(f"No bulk data available for endpoint: {endpoint}")
             return None
         elif response.status_code != 200:
             error_msg = (
@@ -253,7 +253,7 @@ class HTTPTransportMixin:
         deadline = (time.monotonic() + total_timeout) if total_timeout else None
 
         while True:
-            logger.info(f"Making streaming binary request to {url}")
+            logger.debug(f"Making streaming binary request to {url}")
             response = self._make_request_with_retry(
                 url,
                 params,
@@ -264,7 +264,7 @@ class HTTPTransportMixin:
             )
 
             if response.status_code == 404:
-                logger.info(f"No bulk data available for endpoint: {endpoint}")
+                logger.debug(f"No bulk data available for endpoint: {endpoint}")
                 response.close()
                 return
             if response.status_code != 200:

@@ -140,7 +140,7 @@ class BulkDataMixin(_BinaryRequestBase):
             ...     decoded = decode_log_curves(binary_data)
         """
         endpoint = self._resolve_bulk_endpoint(query, media_link=media_link)
-        logger.info(f"Fetching bulk data from: {endpoint}")
+        logger.debug(f"Fetching bulk data from: {endpoint}")
         return self._request_binary(endpoint, accept=accept, timeout=timeout)
 
     def get_bulk_data_stream(
@@ -225,7 +225,7 @@ class BulkDataMixin(_BinaryRequestBase):
             )
 
         endpoint = self._resolve_bulk_endpoint(query, media_link=media_link)
-        logger.info(f"Streaming bulk data from: {endpoint} (chunk_size={chunk_size})")
+        logger.debug(f"Streaming bulk data from: {endpoint} (chunk_size={chunk_size})")
         yield from self._request_binary_stream(
             endpoint,
             chunk_size=chunk_size,
