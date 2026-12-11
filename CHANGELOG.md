@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.9.0](https://github.com/equinor/dsis-python-client/compare/v1.8.2...v1.9.0) (2026-12-11)
+
+
+### Features
+
+* count func from dsis ([#112](https://github.com/equinor/dsis-python-client/issues/112)) ([5f05af8](https://github.com/equinor/dsis-python-client/commit/5f05af845179c32ce1b1de848db266161b953a51))
+
 ## [1.8.2](https://github.com/equinor/dsis-python-client/compare/v1.8.1...v1.8.2) (2026-11-16)
 
 
