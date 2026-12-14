@@ -9,7 +9,7 @@ permissions: {}
 jobs:
   build:
     name: Build
-    uses: equinor/ops-actions/.github/workflows/python-package.yml@v9.44.1
+    uses: equinor/ops-actions/.github/workflows/python-package.yml@v9.44.3
     permissions:
       contents: read
     with:
